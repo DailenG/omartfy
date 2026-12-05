@@ -611,7 +611,9 @@ class BridgeCase(unittest.TestCase):
             "--glyph", "󰂚",
             "--urgency", "low",
         ])
-        self.assertEqual(argv[-6:], ["--exec", "omarchy-shell", "shell", "summon", "dailen.omartfy", "{}"])
+        self.assertEqual(argv[-5:-1], ["omarchy-shell", "shell", "summon", "dailen.omartfy"])
+        payload = json.loads(argv[-1])
+        self.assertIn("notificationKey", payload)
         self.assertTrue(argv[7].startswith(" --exec "))
         self.assertIn("&lt;b&gt;&amp;&quot;", argv[7])
         self.assertIn("Hello &lt;script&gt;&amp;", argv[8])

@@ -9,6 +9,8 @@ BarWidget {
   id: root
   moduleName: "dailen.omartfy"
 
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
   readonly property var ntfyService: bar && bar.shell
     ? bar.shell.serviceFor("dailen.omartfy") : null
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
@@ -53,11 +55,11 @@ BarWidget {
   }
 
   function dndStatus() {
-    if (!root.dndActive) return "DND off"
-    if (root.muteUntil < 0) return "DND until turned off"
+    if (!root.dndActive) return strings.t("dnd.off")
+    if (root.muteUntil < 0) return strings.t("dnd.untilOff")
     var minutes = Math.max(1, Math.ceil((root.muteUntil * 1000 - root.nowMs) / 60000))
-    if (minutes < 60) return "DND " + minutes + "m remaining"
-    return "DND " + Math.ceil(minutes / 60) + "h remaining"
+    if (minutes < 60) return strings.t("dnd.remainingMin").arg(minutes)
+    return strings.t("dnd.remainingHr").arg(Math.ceil(minutes / 60))
   }
 
   function setMute(durationSeconds) {
@@ -104,7 +106,7 @@ BarWidget {
     tooltipText: root.dndActive
       ? root.dndStatus()
       : (root.servers.length === 0
-        ? "Add a server to begin"
+        ? strings.t("bar.addServer")
         : Model.serverSummary(root.servers, root.unreadCount))
     iconComponent: Component {
       Item {
@@ -185,33 +187,33 @@ BarWidget {
 
       Button {
         width: parent.width
-        text: "Mute for 1 hour"
+        text: strings.t("dnd.mute1h")
         onClicked: root.setMute(60 * 60)
       }
       Button {
         width: parent.width
-        text: "Mute for 4 hours"
+        text: strings.t("dnd.mute4h")
         onClicked: root.setMute(4 * 60 * 60)
       }
       Button {
         width: parent.width
-        text: "Mute for 8 hours"
+        text: strings.t("dnd.mute8h")
         onClicked: root.setMute(8 * 60 * 60)
       }
       Button {
         width: parent.width
-        text: "Mute until tomorrow"
+        text: strings.t("dnd.muteTomorrow")
         onClicked: root.setMute(root.untilTomorrowSeconds())
       }
       Button {
         width: parent.width
-        text: "Mute until turned off"
+        text: strings.t("dnd.muteUntilOff")
         onClicked: root.setMute(-1)
       }
       Button {
         width: parent.width
         visible: root.dndActive
-        text: "Turn DND off"
+        text: strings.t("dnd.turnOff")
         onClicked: root.setMute(0)
       }
     }

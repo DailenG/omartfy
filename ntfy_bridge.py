@@ -1058,7 +1058,8 @@ class Bridge:
         if expire_time:
             argv.extend(["--expire-time", expire_time])
         # --exec consumes the rest of the argv as the click command, so it goes last.
-        argv.extend(["--exec", "omarchy-shell", "shell", "summon", "dailen.omartfy", "{}"])
+        payload = json.dumps({"notificationKey": row["notificationKey"]}, separators=(",", ":"))
+        argv.extend(["--exec", "omarchy-shell", "shell", "summon", "dailen.omartfy", payload])
 
         try:
             self.notification_sender(argv)

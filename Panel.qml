@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Effects
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 import "components"
@@ -11,6 +12,8 @@ Panel {
   id: root
   moduleName: "dailen.omartfy"
   manageIpc: false
+
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   property var anchorItem: null
   property var hostWidget: null
@@ -33,7 +36,13 @@ Panel {
   readonly property bool nestedOpen: searchOpen || editorOpen || serverMorePopup.opened
     || clearPopup.opened
 
-  function open() { root.controller.show() }
+  function open(payloadJson) {
+    var payload = {}
+    try { payload = JSON.parse(payloadJson || "{}") || {} } catch (e) {}
+    root.controller.show()
+    var key = String(payload.notificationKey || "")
+    if (key) root.focusNotification(key)
+  }
   function close() { root.controller.hide() }
   function toggle() { root.opened ? root.close() : root.open() }
   function closeForPopoutSwitch() { root.close() }
@@ -47,6 +56,30 @@ Panel {
   function selectedRow() {
     if (root.selectedIndex < 0 || root.selectedIndex >= root.visibleRows.length) return null
     return root.visibleRows[root.selectedIndex]
+  }
+
+  function focusNotification(notificationKey) {
+    var key = String(notificationKey || "")
+    if (!key) return
+    // Find the row in the unfiltered list, then select its server tab and index.
+    for (var i = 0; i < root.notifications.length; i++) {
+      var row = root.notifications[i]
+      if (row.notificationKey === key) {
+        root.selectedServerId = row.serverId || "all"
+        // Rebuild visible rows for the new server, then find the index.
+        var filtered = Model.filterRows(root.notifications, root.selectedServerId, "", root.unreadOnly)
+        for (var j = 0; j < filtered.length; j++) {
+          if (filtered[j].notificationKey === key) {
+            root.selectedIndex = j
+            root.expandedKey = key
+            return
+          }
+        }
+        // Fallback: select the server and first row.
+        root.selectedIndex = 0
+        return
+      }
+    }
   }
 
   function serverFor(serverId) {
@@ -250,7 +283,7 @@ Panel {
             spacing: Style.space(1)
 
             Text {
-              text: "Notifications"
+              text: strings.t("panel.title")
               textFormat: Text.PlainText
               color: root.contentForeground
               font.family: root.contentFontFamily
@@ -275,21 +308,21 @@ Panel {
 
             Button {
               text: "↻"
-              tooltipText: "Reload (r)"
+              tooltipText: strings.t("panel.reload")
               onClicked: if (root.ntfyService) root.ntfyService.reload()
             }
             Button {
-              text: "Unread"
+              text: strings.t("panel.unread")
               selected: root.unreadOnly
-              tooltipText: "Toggle unread filter (u)"
+              tooltipText: strings.t("panel.unreadFilter")
               onClicked: root.unreadOnly = !root.unreadOnly
             }
             Button {
-              text: "Settings"
+              text: strings.t("panel.settings")
               onClicked: root.editorOpen = true
             }
             Button {
-              text: root.ntfyService && root.ntfyService.batchAction === "read_all" ? "Read all" : "Delete all"
+              text: root.ntfyService && root.ntfyService.batchAction === "read_all" ? strings.t("panel.readAll") : strings.t("panel.deleteAll")
               onClicked: {
                 if (root.ntfyService && root.ntfyService.batchAction === "read_all") {
                   root.ntfyService.markRead(root.selectedServerId)
@@ -382,7 +415,7 @@ Panel {
 
               Button {
                 visible: root.tabState.more.length > 0
-                text: "More"
+                text: strings.t("panel.more")
                 onClicked: serverMorePopup.open()
               }
             }
@@ -392,7 +425,7 @@ Panel {
             Text {
               width: parent.width
               visible: root.servers.length === 0
-              text: "Add a server to begin"
+              text: strings.t("panel.addServer")
               textFormat: Text.PlainText
               horizontalAlignment: Text.AlignHCenter
               color: Util.alpha(root.contentForeground, 0.72)
@@ -403,14 +436,14 @@ Panel {
             Button {
               anchors.horizontalCenter: parent.horizontalCenter
               visible: root.servers.length === 0
-              text: "Settings"
+              text: strings.t("panel.settings")
               onClicked: root.editorOpen = true
             }
 
             Text {
               width: parent.width
               visible: root.servers.length > 0 && root.visibleRows.length === 0
-              text: (root.searchQuery || root.unreadOnly) ? "No matches" : "Waiting for notifications"
+              text: (root.searchQuery || root.unreadOnly) ? strings.t("panel.noMatches") : strings.t("panel.waiting")
               textFormat: Text.PlainText
               horizontalAlignment: Text.AlignHCenter
               color: Util.alpha(root.contentForeground, 0.72)
@@ -522,7 +555,7 @@ Panel {
     contentItem: Column {
       spacing: Style.space(8)
       Text {
-        text: "Delete all notifications in current view?"
+        text: strings.t("panel.clearConfirm")
         textFormat: Text.PlainText
         color: root.contentForeground
         font.family: root.contentFontFamily
@@ -531,11 +564,11 @@ Panel {
       Row {
         spacing: Style.space(8)
         Button {
-          text: "Cancel"
+          text: strings.t("panel.clearCancel")
           onClicked: clearPopup.close()
         }
         Button {
-          text: "Delete all"
+          text: strings.t("panel.clearDelete")
           onClicked: {
             if (root.ntfyService) root.ntfyService.clear(root.selectedServerId)
             clearPopup.close()
@@ -543,5 +576,14 @@ Panel {
         }
       }
     }
+  }
+
+  ShellIpc {
+    target: "dailen.omartfy"
+    function open(payloadJson: string): void { root.open(payloadJson) }
+    function close(): void { root.close() }
+    function show(payloadJson: string): void { root.open(payloadJson) }
+    function hide(): void { root.close() }
+    function toggle(): void { root.toggle() }
   }
 }
