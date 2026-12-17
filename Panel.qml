@@ -19,7 +19,7 @@ Panel {
   property var hostWidget: null
   property var ntfyService: null
   readonly property var barIdentity: hostWidget || root
-  readonly property color contentForeground: bar ? bar.foreground : Color.foreground
+  readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
   property string selectedServerId: "all"
   property int selectedIndex: 0
@@ -274,7 +274,7 @@ Panel {
               source: headerMark
               brightness: 1.0
               colorization: 1.0
-              colorizationColor: Color.accent
+              colorizationColor: Commons.Color.accent
             }
           }
 
@@ -353,7 +353,7 @@ Panel {
           visible: root.ntfyService && root.ntfyService.lastError
           text: String(root.ntfyService ? root.ntfyService.lastError : "")
           textFormat: Text.PlainText
-          color: Color.urgent
+          color: Commons.Color.urgent
           font.family: root.contentFontFamily
           font.pixelSize: Style.font.caption
           wrapMode: Text.Wrap
@@ -522,8 +522,8 @@ Panel {
     padding: Style.spacing.popupPadding
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     background: BorderSurface {
-      color: Color.popups.background
-      borderSpec: Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(2)))
+      color: Commons.Color.popups.background
+      borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
       radius: Style.cornerRadius
     }
     contentItem: Column {
@@ -548,8 +548,8 @@ Panel {
     padding: Style.spacing.popupPadding
     closePolicy: Popup.CloseOnEscape
     background: BorderSurface {
-      color: Color.popups.background
-      borderSpec: Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(2)))
+      color: Commons.Color.popups.background
+      borderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
       radius: Style.cornerRadius
     }
     contentItem: Column {

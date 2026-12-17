@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../Model.js" as Model
 
@@ -9,7 +10,7 @@ Item {
 
   property var service: null
   property var servers: service ? service.servers : []
-  property color foreground: Color.foreground
+  property color foreground: Commons.Color.foreground
   property string fontFamily: Style.font.family
   property string editingId: ""
   property string pendingSave: ""
@@ -342,7 +343,7 @@ Item {
           visible: root.toastResultText.length > 0
           text: root.toastResultText
           textFormat: Text.PlainText
-          color: root.toastResultText === "Saved" ? Color.accent : root.foreground
+          color: root.toastResultText === "Saved" ? Commons.Color.accent : root.foreground
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
           wrapMode: Text.Wrap
@@ -407,7 +408,7 @@ Item {
           visible: root.batchActionResultText.length > 0
           text: root.batchActionResultText
           textFormat: Text.PlainText
-          color: root.batchActionResultText === "Saved" ? Color.accent : root.foreground
+          color: root.batchActionResultText === "Saved" ? Commons.Color.accent : root.foreground
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
           wrapMode: Text.Wrap
@@ -563,7 +564,7 @@ Item {
           visible: root.validationError().length > 0
           text: root.validationError()
           textFormat: Text.PlainText
-          color: Color.urgent
+          color: Commons.Color.urgent
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
           wrapMode: Text.Wrap
@@ -575,7 +576,7 @@ Item {
           text: root.resultText
           textFormat: Text.PlainText
           color: root.resultText === "Saved" || root.resultText === "Connection succeeded"
-            ? Color.accent : root.foreground
+            ? Commons.Color.accent : root.foreground
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
           wrapMode: Text.Wrap
