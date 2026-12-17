@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "../Model.js" as Model
 
@@ -119,8 +120,8 @@ CursorSurface {
           visible: iconImage.status !== Image.Ready
           text: root.priority.glyph
           textFormat: Text.PlainText
-          color: root.priority.urgent ? Color.urgent
-            : (root.notification.unread ? Color.accent : Util.alpha(root.foreground, 0.68))
+          color: root.priority.urgent ? Commons.Color.urgent
+            : (root.notification.unread ? Commons.Color.accent : Util.alpha(root.foreground, 0.68))
           font.family: root.fontFamily
           font.pixelSize: Style.space(22)
         }
@@ -140,7 +141,7 @@ CursorSurface {
             width: Style.space(5)
             height: width
             radius: width / 2
-            color: root.priority.urgent ? Color.urgent : Color.accent
+            color: root.priority.urgent ? Commons.Color.urgent : Commons.Color.accent
           }
 
           Text {
@@ -189,7 +190,7 @@ CursorSurface {
               iconText: "×"
               tooltipText: "Delete"
               foreground: root.foreground
-              hoverColor: Color.urgent
+              hoverColor: Commons.Color.urgent
               fontFamily: root.fontFamily
               onClicked: root.deleteRequested(root.notification.notificationKey)
             }
@@ -269,7 +270,7 @@ CursorSurface {
         visible: Array.isArray(root.notification.tags) && root.notification.tags.length > 0
         text: root.notification.tags.map(function(tag) { return "#" + tag }).join("  ")
         textFormat: Text.PlainText
-        color: Color.accent
+        color: Commons.Color.accent
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
         wrapMode: Text.Wrap
@@ -376,7 +377,7 @@ CursorSurface {
         visible: actionState.state === "error"
         text: String(modelData.label || "Action") + " failed: " + actionState.text
         textFormat: Text.PlainText
-        color: Color.urgent
+        color: Commons.Color.urgent
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
         wrapMode: Text.Wrap

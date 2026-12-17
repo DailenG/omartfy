@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -29,10 +30,10 @@ BarWidget {
   }).length
   readonly property color barTextColor: bar
     ? (bar.barForeground !== undefined ? bar.barForeground : bar.foreground)
-    : Color.foreground
+    : Commons.Color.foreground
   readonly property color iconColor: dndActive
     ? Util.alpha(barTextColor, 0.55)
-    : (urgentUnreadCount > 0 ? Color.urgent : barTextColor)
+    : (urgentUnreadCount > 0 ? Commons.Color.urgent : barTextColor)
   readonly property string badgeText: unreadCount > 99 ? "99+" : String(unreadCount)
 
   function open() {
@@ -81,8 +82,9 @@ BarWidget {
     panelLoader.item.ntfyService = root.ntfyService
   }
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  // Icon slot along the bar, bar thickness across it, including left and right bars.
+  implicitWidth: root.vertical && root.barSize > 0 ? root.barSize : button.implicitWidth
+  implicitHeight: !root.vertical && root.barSize > 0 ? root.barSize : button.implicitHeight
 
   onBarChanged: injectPanel()
   onNtfyServiceChanged: injectPanel()
@@ -179,7 +181,7 @@ BarWidget {
       Text {
         text: root.dndStatus()
         textFormat: Text.PlainText
-        color: Color.foreground
+        color: Commons.Color.foreground
         font.family: button.fontFamily
         font.pixelSize: Style.font.body
         font.bold: true
@@ -226,7 +228,7 @@ BarWidget {
     anchors.rightMargin: Style.space(1)
     anchors.topMargin: Style.space(1)
     radius: height / 2
-    color: root.urgentUnreadCount > 0 ? Color.urgent : Color.accent
+    color: root.urgentUnreadCount > 0 ? Commons.Color.urgent : Commons.Color.accent
     implicitWidth: Math.max(implicitHeight, badgeLabel.implicitWidth + Style.space(4))
     implicitHeight: Style.space(12)
 
@@ -235,7 +237,7 @@ BarWidget {
       anchors.centerIn: parent
       text: root.badgeText
       textFormat: Text.PlainText
-      color: Color.background
+      color: Commons.Color.background
       font.family: button.fontFamily
       font.pixelSize: Style.space(8)
       font.bold: true
@@ -261,6 +263,6 @@ BarWidget {
     width: Style.space(5)
     height: width
     radius: width / 2
-    color: root.connectedCount > 0 ? "#d89b35" : Color.urgent
+    color: root.connectedCount > 0 ? "#d89b35" : Commons.Color.urgent
   }
 }
